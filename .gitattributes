@@ -1,0 +1,26 @@
+# Normalize text line endings
+* text=auto
+
+# Treat CAD models, meshes, drawings, and media as binary
+*.SLDPRT binary
+*.SLDASM binary
+*.SLDDRW binary
+*.sldprt binary
+*.sldasm binary
+*.slddrw binary
+*.STEP binary
+*.step binary
+*.STP binary
+*.stp binary
+*.STL binary
+*.stl binary
+*.3MF binary
+*.3mf binary
+*.DXF binary
+*.dxf binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
