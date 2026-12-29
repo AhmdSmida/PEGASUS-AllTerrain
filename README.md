@@ -1,64 +1,57 @@
 # PEGASUS All-Terrain Robot
 
-An open-source, 4WD Bluetooth-controlled all-terrain robotic platform powered by an **ESP32-WROOM-32**, dual **BTS7960B** high-current H-bridge motor drivers, and four **JGB37-550 (12V, 300 RPM)** geared DC motors riding on **INJORA 1.9" (122 × 42 mm)** off-road tires.
-
-Repository: [github.com/AhmdSmida/PEGASUS-AllTerrain](https://github.com/AhmdSmida/PEGASUS-AllTerrain)
+4WD Bluetooth-controlled all-terrain robot built with an **ESP32-WROOM-32**, dual **BTS7960B** motor drivers, an **HC-05** Bluetooth module, four **JGB37-550 (12 V, 300 RPM)** geared DC motors, and **INJORA S5 Kraken Claw 1.9" (122 × 42 mm)** off-road tires.
 
 ---
 
-## Repository Structure
-
-The project is organized into three main engineering domains:
+## Repository Contents
 
 ```text
 PEGASUS-AllTerrain/
-├── README.md                  # Project overview and roadmap
-├── BOM.md                     # Detailed Bill of Materials (mechanical, electrical, power)
-├── .gitignore                 # SolidWorks, EDA, firmware build, and OS ignores
-├── .gitattributes             # Binary handling for CAD & media assets
-│
-├── mechanical/                # 3D CAD models
+├── README.md
+├── BOM.md                                 # Complete parts list
+├── mechanical/
 │   └── cad/
-│       ├── solidworks/        # Native SolidWorks chassis parts & full 15-part assembly
-│       └── cots/              # Off-the-shelf 3D models (motors, couplings, wheels, 4S LiPo)
-│
-└── firmware/                  # ESP32-WROOM-32 source code and Bluetooth protocol
-    ├── src/                   # Main application source files
-    ├── include/               # Header files, pin definitions, tuning parameters
-    ├── lib/                   # Reusable BTS7960 motor driver library
-    └── protocol/              # Bluetooth command protocol specification
+│       ├── solidworks/                    # Custom 3D-printed PLA chassis + full assembly
+│       │   ├── Pegasus Assembly.SLDASM
+│       │   ├── Pegasus_Chassis_Bottom.SLDPRT
+│       │   └── Pegasus_Chassis_Top.SLDPRT
+│       └── cots/                          # Referenced drivetrain & battery CAD models
+│           ├── JGB37-550_12V_300RPM.SLDPRT
+│           ├── hex_coupling_6mm_30mm.SLDPRT
+│           ├── injora_1p9_kraken_claw_wheel_122x42mm.SLDPRT
+│           └── lipo_4s_6200mah_100c_purple.SLDPRT
+└── firmware/
+    ├── include/config.h                   # ESP32 GPIO pinout & drive parameters
+    ├── lib/BTS7960/                       # BTS7960B H-bridge driver (Core 2.x & 3.x)
+    │   ├── BTS7960Driver.h
+    │   └── BTS7960Driver.cpp
+    ├── src/main.cpp                       # Main Bluetooth 4WD controller
+    └── protocol/bluetooth_protocol.md     # ASCII Bluetooth command table
 ```
 
 ---
 
-## Hardware Summary
+## Hardware & Power
 
-For full specifications, quantities, and product links, see [BOM.md](BOM.md).
+See [BOM.md](BOM.md) for full specifications and quantities.
 
-| Subsystem | Component | Qty | Notes |
-| --- | --- | :---: | --- |
-| **Compute** | ESP32-WROOM-32 | 1 | Main microcontroller |
-| **Motor Control** | BTS7960B (IBT-2) Motor Driver | 2 | High-current H-bridge drivers (left/right drive channels) |
-| **Communication** | HC-05 Bluetooth Module | 1 | Classic Bluetooth SPP serial telemetry & drive control |
-| **Drivetrain Power** | PURPLE 4S LiPo — 14.8V 6200mAh 100C (91.76Wh) | 1 | Hardcase pack for motor power bus |
-| **Logic Power** | 2× 18650 Li-ion (2S, 7.4V) → SPST Switch → 5V Buck (≥2A) | 1 set | Regulated `5.0 V` rail for ESP32 `VIN` & HC-05 `VCC` |
-| **Actuators** | JGB37-550 Geared DC Motor (12V, 300 RPM) | 4 | 4WD skid-steer drivetrain |
-| **Shaft Coupling** | Hex Wheel Coupling (6 mm shaft bore, 30 mm length) | 4 | Couples motor shafts to wheel hubs |
-| **Wheels & Tires** | INJORA S5 Kraken Claw 1.9" M/T Tires (122 × 42 mm) + 1.9" Wheels | 4 | Off-road crawler tires & CNC beadlock rims (`.SLDPRT` + `.STEP` modeled) |
+- **Drivetrain Power:** 4S LiPo (`14.8 V` nom / `6200 mAh` / `100C`) wired directly to `B+` / `B-` on both **BTS7960B** drivers (2× **JGB37-550** motors wired in parallel per driver).
+- **Logic Power:** 2× **18650** cells in series (`2S`, `7.4 V` nom) → **Switch** → **5 V buck converter** (≥ 2 A) powering **ESP32 `VIN`** and **HC-05 `VCC`**; both BTS7960B logic `VCC` pins powered from **ESP32 `3V3`** with common `GND`.
 
 ---
 
-## Documentation Index
+## ESP32-WROOM-32 Pinout
 
-- **[Bill of Materials](BOM.md)** — Complete mechanical, electrical, and power component list.
-- **[Bluetooth Command Protocol](firmware/protocol/bluetooth_protocol.md)** — HC-05 UART2 ASCII command reference (`F`, `B`, `L`, `R`, `G`, `I`, `H`, `J`, `S`, `0–9`, `q`, `W`/`w`).
+| Peripheral | Signal | ESP32 GPIO |
+| --- | --- | :---: |
+| **BTS7960B #1 (Left)** | `RPWM` / `LPWM` / `R_EN+L_EN` | `25` / `26` / `27` |
+| **BTS7960B #2 (Right)** | `RPWM` / `LPWM` / `R_EN+L_EN` | `32` / `33` / `14` |
+| **HC-05 Bluetooth** | `TXD` → `RX2` / `RXD` ← `TX2` | `16` / `17` (`9600` bps) |
+| **Lights / Aux (`W`/`w`)** | Output / Onboard LED | `4` / `2` |
 
 ---
 
-## Project Status & Roadmap
+## Firmware & Control
 
-- [x] Organize repository structure (`mechanical/`, `firmware/`)
-- [x] Upload SolidWorks chassis parts (`Pegasus_Chassis_Bottom.SLDPRT`, `Pegasus_Chassis_Top.SLDPRT`)
-- [x] Model JGB37-550 motors, 6 mm × 30 mm hex couplings, 1.9" INJORA Kraken Claw wheels, and PURPLE 4S LiPo into `mechanical/cad/cots/`
-- [x] Assemble complete 15-part 4WD robot (`Pegasus Assembly.SLDASM`)
-- [x] Build and compile-verify ESP32-WROOM-32 firmware (`BTS7960Driver` + `main.cpp`) and HC-05 Bluetooth command protocol
+Compile and flash `firmware/src/main.cpp` (with `firmware/include/config.h` and `firmware/lib/BTS7960/`) for **ESP32 Dev Module** (`ESP32-WROOM-32`) using Arduino IDE or PlatformIO. See [firmware/protocol/bluetooth_protocol.md](firmware/protocol/bluetooth_protocol.md) for all Bluetooth commands (`F`, `B`, `L`, `R`, `G`, `I`, `H`, `J`, `S`, `0–9`, `q`, `W`, `w`).
