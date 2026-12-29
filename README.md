@@ -17,18 +17,12 @@ PEGASUS-AllTerrain/
 ├── .gitignore                 # SolidWorks, EDA, firmware build, and OS ignores
 ├── .gitattributes             # Binary handling for CAD & media assets
 │
-├── mechanical/                # 3D CAD and manufacturing exports
-│   ├── cad/
-│   │   ├── solidworks/        # Native SolidWorks chassis parts & full 15-part assembly
-│   │   ├── step/              # Neutral STEP (.step) exports for cross-CAD sharing
-│   │   └── cots/              # Off-the-shelf 3D models (motors, couplings, wheels, 4S LiPo)
-│   └── manufacturing/
-│       ├── stl/               # 3D-printable meshes (.stl / .3mf)
-│       ├── dxf/               # 2D laser/CNC cut profiles (.dxf)
-│       └── drawings/          # 2D engineering drawings (.pdf / .SLDDRW)
+├── mechanical/                # 3D CAD models
+│   └── cad/
+│       ├── solidworks/        # Native SolidWorks chassis parts & full 15-part assembly
+│       └── cots/              # Off-the-shelf 3D models (motors, couplings, wheels, 4S LiPo)
 │
 └── firmware/                  # ESP32-WROOM-32 source code and Bluetooth protocol
-    ├── platformio.ini         # PlatformIO project config (esp32dev)
     ├── src/                   # Main application source files
     ├── include/               # Header files, pin definitions, tuning parameters
     ├── lib/                   # Reusable BTS7960 motor driver library
@@ -66,6 +60,5 @@ For full specifications, quantities, and product links, see [BOM.md](BOM.md).
 - [x] Organize repository structure (`mechanical/`, `firmware/`)
 - [x] Upload SolidWorks chassis parts (`Pegasus_Chassis_Bottom.SLDPRT`, `Pegasus_Chassis_Top.SLDPRT`)
 - [x] Model JGB37-550 motors, 6 mm × 30 mm hex couplings, 1.9" INJORA Kraken Claw wheels, and PURPLE 4S LiPo into `mechanical/cad/cots/`
-- [x] Assemble complete 15-part 4WD robot (`Pegasus Assembly.SLDASM`) and export neutral `.STEP` files into `mechanical/cad/step/`
+- [x] Assemble complete 15-part 4WD robot (`Pegasus Assembly.SLDASM`)
 - [x] Build and compile-verify ESP32-WROOM-32 firmware (`BTS7960Driver` + `main.cpp`) and HC-05 Bluetooth command protocol
-- [ ] Export manufacturing files (`.DXF` / `.STL` / 2D drawings)

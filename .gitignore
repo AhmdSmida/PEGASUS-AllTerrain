@@ -43,3 +43,6 @@ desktop.ini
 electrical/
 mechanical/README.md
 firmware/README.md
+firmware/platformio.ini
+mechanical/cad/step/
+mechanical/manufacturing/
